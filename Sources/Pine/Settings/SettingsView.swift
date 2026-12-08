@@ -77,11 +77,9 @@ struct SettingsView: View {
             row(tile: AnyView(Text("A").font(ThemeFont.hex)), "Uppercase") {
                 PillToggle(isOn: uppercaseHex) { uppercaseHex.toggle() }
             }
-            dashes
             row(tile: AnyView(Text("#").font(ThemeFont.hex)), "Include #") {
                 PillToggle(isOn: includeHash) { includeHash.toggle() }
             }
-            dashes
             row(tile: AnyView(RoundedRectangle(cornerRadius: Theme.radiusSwatch)
                     .fill(Theme.accent)
                     .frame(width: Theme.swatch, height: Theme.swatch)),
@@ -102,7 +100,6 @@ struct SettingsView: View {
                     NotificationCenter.default.post(name: AppSettings.appearanceChanged, object: nil)
                 }
             }
-            dashes
             row(tile: AnyView(IconView(.settings, size: Theme.settingsTileIcon)), "Show Pine in") {
                 SegmentRow(options: AppSettings.Presence.allCases.map { ($0.rawValue, $0.name) },
                            chosen: presence) { picked in
@@ -110,11 +107,9 @@ struct SettingsView: View {
                     NotificationCenter.default.post(name: AppSettings.presenceChanged, object: nil)
                 }
             }
-            dashes
             row(tile: AnyView(GrainGlyph()), "Grain") {
                 PillToggle(isOn: grain) { grain.toggle() }
             }
-            dashes
             row(.power, "Launch at login") {
                 PillToggle(isOn: launchAtLogin) { setLaunchAtLogin(!launchAtLogin) }
             }
@@ -150,11 +145,6 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 0) { rows() }
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
-    }
-
-    /// The line between two rows of a section.
-    private var dashes: some View {
-        Rectangle().fill(Theme.border).frame(height: Theme.hairline)
     }
 
     /// An icon on its tile, a name, and the control at the right.

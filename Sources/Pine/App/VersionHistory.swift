@@ -13,7 +13,7 @@ enum VersionHistory {
 
     /// How many pushes to GitHub the app has had, this one included. Raise it by
     /// one with every push: the first was v0.0.01, the 100th is v0.1.00.
-    static let pushes = 33
+    static let pushes = 34
 
     static var release: String { String(format: "v0.%d.%02d", pushes / 100, pushes % 100) }
 
@@ -47,7 +47,7 @@ enum VersionHistory {
             "Opening Settings while the Compare card is open puts the card away; closing Settings brings it back. If the card was not open, it stays closed.",
             "The contrast ratio is shown large, in the display face, with a pill for each of AA, AA Large and AAA, outlined when reached and dimmed when not.",
             "Hex codes can be typed in Figma's short forms: 0 is 000000, 1a is 1A1A1A, abc is AABBCC.",
-            "Settings is one vertical list in a tall window: Global Shortcut (click it to record a new one), Hex Codes (uppercase, include #, and the hex code a colour would be copied as with those choices) and General (Appearance, Show Pine in, launch at login), each row with its icon. Switches are Twine's own.",
+            "Settings is one vertical list in a tall window: Global Shortcut (click it to record a new one), Hex Codes (uppercase, include #, and the hex code a colour would be copied as with those choices) and General (Appearance, Show Pine in, launch at login), each row with its icon and no lines between them. Switches are Twine's own.",
             "Version History, at the foot of Settings beside the build number, lists every build of Pine and what it changed.",
             "The Compare card's middle carries Twine's grain, in light and dark; the colours stay flat.",
             "Nothing in Pine shows a hint when the pointer rests on it.",
