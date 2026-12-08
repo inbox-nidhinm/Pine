@@ -10,6 +10,7 @@ enum AppSettings {
     static let includeHashKey = "includeHash"
     static let appearanceKey = "appearance"
     static let presenceKey = "showIn"
+    static let grainKey = "grain"
 
     static let shortcutChanged = Notification.Name("PineShortcutChanged")
     static let appearanceChanged = Notification.Name("PineAppearanceChanged")
@@ -70,6 +71,7 @@ enum AppSettings {
             hotKeyModifiersKey: cmdKey | shiftKey,
             uppercaseHexKey: true,
             includeHashKey: true,
+            grainKey: true,
         ])
     }
 

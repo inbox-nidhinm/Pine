@@ -12,6 +12,7 @@ struct SettingsView: View {
     @AppStorage(AppSettings.includeHashKey) private var includeHash = true
     @AppStorage(AppSettings.appearanceKey) private var appearance = AppSettings.Appearance.system.rawValue
     @AppStorage(AppSettings.presenceKey) private var presence = AppSettings.Presence.menuBar.rawValue
+    @AppStorage(AppSettings.grainKey) private var grain = true
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var showsHistory = false
 
@@ -110,14 +111,18 @@ struct SettingsView: View {
                 }
             }
             dashes
+            row(tile: AnyView(GrainGlyph()), "Grain") {
+                PillToggle(isOn: grain) { grain.toggle() }
+            }
+            dashes
             row(.power, "Launch at login") {
                 PillToggle(isOn: launchAtLogin) { setLaunchAtLogin(!launchAtLogin) }
             }
         }
     }
 
-    /// The colour the Copied as row shows: Pine's own magenta.
-    private static let sample = NSColor(hexString: "#E2387F") ?? .magenta
+    /// The colour the Copied as row shows: the Mac's accent, as Pine's own.
+    private static var sample: NSColor { .controlAccentColor }
 
     private func setLaunchAtLogin(_ enabled: Bool) {
         do {
@@ -183,6 +188,27 @@ private struct AppearanceGlyph: View {
         ZStack {
             Circle().strokeBorder(lineWidth: Theme.glyphLine)
             Circle().trim(from: 0.25, to: 0.75).fill()
+        }
+        .frame(width: Theme.settingsTileIcon, height: Theme.settingsTileIcon)
+    }
+}
+
+/// A scatter of specks: the grain.
+private struct GrainGlyph: View {
+    private static let specks: [CGPoint] = [
+        CGPoint(x: 0.2, y: 0.25), CGPoint(x: 0.6, y: 0.15), CGPoint(x: 0.85, y: 0.5),
+        CGPoint(x: 0.4, y: 0.5), CGPoint(x: 0.15, y: 0.75), CGPoint(x: 0.55, y: 0.85),
+        CGPoint(x: 0.85, y: 0.85),
+    ]
+
+    var body: some View {
+        Canvas { context, size in
+            for speck in Self.specks {
+                let centre = CGPoint(x: speck.x * size.width, y: speck.y * size.height)
+                let r = Theme.glyphLine
+                context.fill(Path(ellipseIn: CGRect(x: centre.x - r, y: centre.y - r, width: r * 2, height: r * 2)),
+                             with: .foreground)
+            }
         }
         .frame(width: Theme.settingsTileIcon, height: Theme.settingsTileIcon)
     }

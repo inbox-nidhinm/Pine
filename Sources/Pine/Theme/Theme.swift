@@ -5,9 +5,9 @@ import AppKit
 ///
 /// Taken from the "Flip Design System" page of the JUI Figma file
 /// (2XErpBfGuIGNU0DkL58Ute, node 171:2055), as Twine's are. The one deliberate
-/// difference is the accent: Pine is magenta (#E2387F) where Flip is green and
-/// Twine blue, and the tokens derived from the accent (`accentHover`,
-/// `rowSelected`) are worked out again to match.
+/// difference is the accent: Pine takes the Mac's own accent colour (System
+/// Settings > Appearance) where Flip is green and Twine blue, and the tokens
+/// derived from the accent (`accentHover`, `rowSelected`) are mixed from it.
 ///
 /// Views read these and never write a literal. If a view needs a value that is
 /// not here, it belongs here first.
@@ -53,15 +53,26 @@ public enum Theme {
 
     // MARK: Accent (accent/*, row/*)
 
-    /// #E2387F. What is in hand or about to happen: the main button, the
-    /// shortcut being recorded, a field being typed in.
-    public static let accent = Color(red: 0xE2 / 255, green: 0x38 / 255, blue: 0x7F / 255)
-    /// #E86099, the accent under the pointer: a fifth of the way to white.
-    /// Lighter rather than darker, because a step down would read as disabled.
-    public static let accentHover = Color(red: 0xE8 / 255, green: 0x60 / 255, blue: 0x99 / 255)
-    /// #633045. A selected row: the accent a little under a third of the way
-    /// over `panel`, pulled greyer, as Twine's blue row was mixed by eye.
-    public static let rowSelected = Color(red: 0x63 / 255, green: 0x30 / 255, blue: 0x45 / 255)
+    /// The Mac's accent colour, whatever the user has chosen in System
+    /// Settings (the user's choice, 8 December 2026, in place of magenta,
+    /// #E2387F). What is in hand or about to happen: the row under the
+    /// pointer, the shortcut being recorded.
+    public static let accent = Color(nsColor: .controlAccentColor)
+    /// The accent under the pointer: a fifth of the way to white. Lighter
+    /// rather than darker, because a step down would read as disabled.
+    public static let accentHover = fromAccent { $0.blended(withFraction: 0.2, of: .white) }
+    /// A selected row: the accent a little under a third of the way over the
+    /// dark `panel` (#2C2C2C).
+    public static let rowSelected = fromAccent { $0.blended(withFraction: 0.7, of: NSColor(Color(hex: 0x2C2C2C))) }
+
+    /// A colour mixed from the Mac's accent, worked out each time it is drawn
+    /// so it follows a change in System Settings.
+    static func fromAccent(_ mix: @escaping (NSColor) -> NSColor?) -> Color {
+        Color(nsColor: NSColor(name: nil) { _ in
+            let accent = NSColor.controlAccentColor
+            return mix(accent) ?? accent
+        })
+    }
     /// The chosen segment of a row of choices: #5C5C5C dark, white light (on
     /// its tray), never the accent, so settings stay one quiet surface.
     public static let chosen = adaptive(dark: 0x5C5C5C, light: 0xFFFFFF)
@@ -265,7 +276,7 @@ public enum Theme {
     public static let settingsTitleBlock: CGFloat = 104
     /// The window, much taller than wide (the user's choice: one vertical
     /// list), and the room between its sections.
-    public static let settingsWindow = CGSize(width: 460, height: 720)
+    public static let settingsWindow = CGSize(width: 460, height: 744)
     public static let settingsSectionGap: CGFloat = 28
     /// A section's name and its first row.
     public static let settingsCardTitleGap: CGFloat = 8

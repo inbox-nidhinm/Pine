@@ -32,9 +32,11 @@ extension View {
 
 private struct GrainOverlay: View {
     let strength: Double
+    /// Settings > General > Grain: off leaves every surface flat.
+    @AppStorage(AppSettings.grainKey) private var grainOn = true
 
     var body: some View {
-        if let image = Grain.image {
+        if grainOn, let image = Grain.image {
             // Tiled by hand: `resizingMode: .tile` draws nothing for an image
             // whose point size differs from its pixel size, and a Canvas pins
             // the tiles to the top-left so the grain does not crawl when the
