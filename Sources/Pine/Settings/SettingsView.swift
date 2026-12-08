@@ -26,8 +26,6 @@ struct SettingsView: View {
                     .padding(.bottom, Theme.panelPad)
                     .frame(height: Theme.settingsTitleBlock, alignment: .bottom)
 
-                Rectangle().fill(Theme.border).frame(height: Theme.hairline)
-
                 ScrollView {
                     VStack(alignment: .leading, spacing: Theme.settingsSectionGap) {
                         shortcut
@@ -40,7 +38,6 @@ struct SettingsView: View {
 
                 // Not a setting: nothing here changes what the app does, so it
                 // sits apart, at the foot.
-                Rectangle().fill(Theme.border).frame(height: Theme.hairline)
                 HStack(spacing: Theme.panelPad) {
                     PanelButton(title: "Version History") { showsHistory = true }
                         .frame(width: Theme.settingsButton)
