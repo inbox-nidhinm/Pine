@@ -283,8 +283,10 @@ public enum Theme {
     public static let readingBlockGap: CGFloat = 44
     public static let bullet: CGFloat = 3
     public static let buildTitle: CGFloat = 20
-    /// How far the traffic lights sit in from the window's corner.
+    /// The traffic lights, as Twine's: 20 in from the window's left edge,
+    /// centred in a band 40 tall at its top (Twine's tab bar).
     public static let trafficLightInset: CGFloat = floatInset + panelPad
+    public static let trafficLightBand: CGFloat = 40
 
     // MARK: Motion
 

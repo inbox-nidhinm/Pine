@@ -174,6 +174,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             window.title = "Pine Settings"
             // The Thread Design System's page, behind the view as it opens.
             window.backgroundColor = NSColor(Theme.Thread.surfaceGround)
+            // Resizable, as Twine's window is, so macOS draws all three
+            // traffic lights in colour (a window that cannot resize has a
+            // grey third light), but held at its one size; the green light
+            // zooms rather than going full screen.
+            window.styleMask.insert(.resizable)
+            window.contentMinSize = Theme.settingsWindow
+            window.contentMaxSize = Theme.settingsWindow
+            window.collectionBehavior.insert(.fullScreenNone)
             // Light or dark as the Appearance setting says, as the card is.
             window.appearance = AppSettings.appearance.window
             NotificationCenter.default.addObserver(

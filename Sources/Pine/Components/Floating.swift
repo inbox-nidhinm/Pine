@@ -61,8 +61,9 @@ extension PopupCard where Accessory == EmptyView {
     }
 }
 
-/// Places the window's traffic lights in from the corner by the same inset as
-/// the cards' contents, as Twine does.
+/// Places the window's traffic lights as Twine does: `trafficLightInset` in
+/// from the left, centred down from the top in a band `trafficLightBand`
+/// tall (Twine's tab bar).
 ///
 /// AppKit lays the buttons out again whenever the title bar changes (on
 /// becoming key, on a title change), so `keepPlaced` watches their frames and
@@ -71,7 +72,6 @@ extension PopupCard where Accessory == EmptyView {
 /// recursed until Twine crashed.
 @MainActor
 enum TrafficLights {
-    static let origin = CGPoint(x: Theme.trafficLightInset, y: Theme.trafficLightInset)
 
     private static var pending: Set<ObjectIdentifier> = []
     private static var misses: [ObjectIdentifier: Int] = [:]
@@ -114,16 +114,18 @@ enum TrafficLights {
     @discardableResult
     private static func place(in window: NSWindow) -> Bool {
         let buttons = buttons(of: window)
-        guard let close = buttons.first, let bar = close.superview, bar.frame.height > origin.y else { return false }
+        let inset = Theme.trafficLightInset
+        let top = ((Theme.trafficLightBand - (buttons.first?.frame.height ?? 0)) / 2).rounded()
+        guard let close = buttons.first, let bar = close.superview, bar.frame.height > top else { return false }
         // The title bar view is not flipped, so further down is a smaller y.
-        let wantedMaxY = bar.frame.height - origin.y
+        let wantedMaxY = bar.frame.height - top
         let dy = wantedMaxY - close.frame.maxY
-        let dx = origin.x - close.frame.minX
+        let dx = inset - close.frame.minX
         if abs(dx) <= 0.5 && abs(dy) <= 0.5 { return true }
         for button in buttons {
             button.setFrameOrigin(CGPoint(x: button.frame.minX + dx, y: button.frame.minY + dy))
         }
-        return abs(close.frame.minX - origin.x) <= 0.5 && abs(close.frame.maxY - wantedMaxY) <= 0.5
+        return abs(close.frame.minX - inset) <= 0.5 && abs(close.frame.maxY - wantedMaxY) <= 0.5
     }
 }
 
