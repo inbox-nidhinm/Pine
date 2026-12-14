@@ -13,7 +13,7 @@ enum VersionHistory {
 
     /// How many pushes to GitHub the app has had, this one included. Raise it by
     /// one with every push: the first was v0.0.01, the 100th is v0.1.00.
-    static let pushes = 35
+    static let pushes = 36
 
     static var release: String { String(format: "v0.%d.%02d", pushes / 100, pushes % 100) }
 
@@ -42,18 +42,18 @@ enum VersionHistory {
             "Recent colours are kept when Pine quits.",
             "Compare is a small stack of three pieces, as drawn in Figma: the first colour on top with its hex code, the contrast in the middle, the second colour at the bottom, each with its own rounded corners and a faint edge, nothing behind them. Click anywhere on a colour to pick a new one from the screen, or click its hex code to type one; the copy button shows beside a code, quietly, while the pointer is over its colour. Press anywhere on the stack and drag to move it. It stays above every other app's windows until you close it with the red button on its top-left corner (macOS's own, drawn a little larger) or ⌘W.",
             "The Compare card follows your Mac's light or dark mode, as drawn in Figma: in light mode its middle is a light grey with dark figures. Settings has an Appearance choice under General: System (the default), Light or Dark.",
-            "Settings has a light mode too, following the same Appearance choice as the Compare card: a light grey page with its grain, dark type, grey switches, and tiles, fields and lines that stand out from the page as much as they do in dark mode. The menu bar panel stays dark.",
+            "Settings has a light mode too, following the same Appearance choice as the Compare card. The menu bar panel stays dark.",
             "Your recent colours stand in a column of round swatches beside the Compare card, newest at the top. Click one to put it in the top colour, Option-click for the bottom one. Pine now keeps your last nine colours (the menu bar panel shows the latest five), and colours picked on the card join them.",
             "Opening Settings while the Compare card is open puts the card away; closing Settings brings it back. If the card was not open, it stays closed.",
             "The contrast ratio is shown large, in the display face, with a pill for each of AA, AA Large and AAA, outlined when reached and dimmed when not.",
             "Hex codes can be typed in Figma's short forms: 0 is 000000, 1a is 1A1A1A, abc is AABBCC.",
-            "Settings is one vertical list in a tall window: Global Shortcut (click it to record a new one), Hex Codes (uppercase, include #, and the hex code a colour would be copied as with those choices) and General (Appearance, Show Pine in, launch at login), each row with its icon, and no dividing lines anywhere. Switches are Twine's own.",
+            "Settings is one column in a tall window, in the Thread Design System, Twine's own look: a warm off-white page (near black in dark), each section's name over its rows, dashed lines between rows and fine lines between sections. Global Shortcut (click it to record a new one; the field is ringed in olive while it listens), Hex Codes (uppercase, include #, and the hex code a colour would be copied as with those choices) and General (Appearance and Show Pine in, each a field that opens a menu of its choices with the one in force ticked, Grain and launch at login), each row with its icon on a soft tile. Switches are olive when on.",
             "Version History, at the foot of Settings beside the build number, lists every build of Pine and what it changed.",
             "The Compare card's middle carries Twine's grain, in light and dark; the colours stay flat.",
             "Nothing in Pine shows a hint when the pointer rests on it.",
             "Every window is dark, with no title bar: the window's ground is Twine's canvas grey with its grain, and the traffic lights sit in from the corner as they do in Twine.",
             "Grain, under General in Settings: turn it off and every surface in Pine is flat. It is on unless you turn it off.",
-            "Pine's highlight colour is now your Mac's own accent colour, chosen in System Settings > Appearance, in place of magenta: the row under the pointer in the menu bar panel, the shortcut field while it records, and the sample in Copied as.",
+            "Pine's highlight colour is now your Mac's own accent colour, chosen in System Settings > Appearance, in place of magenta: the row under the pointer in the menu bar panel and the sample in Copied as.",
         ], fixes: [
             "Picking several colours in a row could still leave the screen taking no clicks at all, with no way out but forcing the Mac off. Pine now watches the eyedropper from a thread of its own, twice a second, and clears it whatever state Pine is in, even with its keys and clicks not getting through: when it covers the screen with no magnifier, when it is still up two seconds after Pine's pick ended, or when a pick has run for two minutes. A new pick waits for the last eyedropper to leave the screen rather than ending it and asking again at once, which left picks that never appeared, and a pick that silently dies is let go of so the next one works. What happens is written to ~/Library/Logs/Pine/eyedropper.log.",
             "After a pick, the eyedropper could be left behind, invisible, over every screen connected at the time: nothing there took a click (not even the menu bar or the Dock) though the pointer and hover still worked. The eyedropper belongs to macOS and outlives the app that asked for it, and Pine let go of each one as it started and could start a second over the first. Now only one runs at a time and Pine holds it until it answers; pressing the pick shortcut while picking ends the pick, so the shortcut is always a way out; one left on screen from before is cleared when you next pick; and quitting Pine ends one in progress.",

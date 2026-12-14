@@ -1,12 +1,14 @@
 import SwiftUI
 
-/// A small square glyph button for panel headers and rows, as Twine's: it
-/// lights its ground only under the pointer, and is dimmed only when it
-/// cannot be used.
+// The controls of the Settings window and its Version History card, drawn as
+// the Thread Design System's (`Theme.Thread`), as Twine's are.
+
+/// A small square glyph button (Thread / Icon button): it lights its ground
+/// only under the pointer, and is dimmed only when it cannot be used.
 struct IconButton: View {
     let icon: Icon
-    var size: CGFloat = Theme.control
-    var iconBox: CGFloat = Theme.buttonIcon
+    var size: CGFloat = Theme.Thread.iconButton
+    var iconBox: CGFloat = Theme.Thread.iconRow
     let action: () -> Void
 
     @State private var hovering = false
@@ -15,11 +17,12 @@ struct IconButton: View {
     var body: some View {
         Button(action: action) {
             IconView(icon, size: iconBox)
-                .foregroundStyle(!isEnabled ? Theme.textTertiary : hovering ? Theme.textPrimary : Theme.textSecondary)
+                .foregroundStyle(!isEnabled ? Theme.Thread.inkTertiary
+                                 : hovering ? Theme.Thread.inkPrimary : Theme.Thread.inkSecondary)
                 .opacity(isEnabled ? 1 : 0.4)
                 .frame(width: size, height: size)
-                .background(RoundedRectangle(cornerRadius: Theme.radiusControl)
-                    .fill(hovering && isEnabled ? Theme.panelRaised : .clear))
+                .background(RoundedRectangle(cornerRadius: Theme.Thread.radiusControl)
+                    .fill(hovering && isEnabled ? Theme.Thread.fillHighlight : .clear))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -27,7 +30,9 @@ struct IconButton: View {
     }
 }
 
-/// A plain button for what is not a card's main thing, as Twine's.
+/// A button with a word on it, for what is not a setting (Thread / Button,
+/// Outline): a pill across its column with a hairline round it, the soft
+/// highlight under the pointer.
 struct PanelButton: View {
     let title: String
     let action: () -> Void
@@ -38,20 +43,22 @@ struct PanelButton: View {
         Button(action: action) {
             Text(title)
                 .font(ThemeFont.label)
-                .foregroundStyle(Theme.textSecondary)
+                .foregroundStyle(Theme.Thread.inkPrimary)
+                .lineLimit(1)
+                .padding(.horizontal, Theme.Thread.space14)
                 .frame(maxWidth: .infinity)
-                .frame(height: Theme.button)
-                .background(RoundedRectangle(cornerRadius: Theme.radiusControl)
-                    .fill(hovering ? Theme.panelRaised : Theme.panelRaised.opacity(0.5)))
-                .contentShape(Rectangle())
+                .frame(height: Theme.Thread.button)
+                .background(Capsule().fill(hovering ? Theme.Thread.fillHighlight : .clear))
+                .overlay(Capsule().strokeBorder(Theme.Thread.borderControl, lineWidth: Theme.Thread.hairline))
+                .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
     }
 }
 
-/// An on and off switch, as Twine's: grey when on rather than the accent, so
-/// settings stay one quiet surface.
+/// The switch (Thread / Switch): a 32 by 20 pill, olive when on and grey when
+/// off, its white knob 2 in from the end it rests at.
 struct PillToggle: View {
     let isOn: Bool
     let toggle: () -> Void
@@ -59,69 +66,55 @@ struct PillToggle: View {
     @State private var hovering = false
 
     var body: some View {
-        let thumb = Theme.track - Theme.switchInset * 2
+        let inset = (Theme.Thread.switchHeight - Theme.Thread.switchKnob) / 2
         Button(action: toggle) {
             ZStack(alignment: isOn ? .trailing : .leading) {
-                RoundedRectangle(cornerRadius: Theme.radiusTrack)
-                    .fill(isOn ? (hovering ? Theme.switchOnHover : Theme.switchOn) : Theme.switchOff)
-                    .overlay(RoundedRectangle(cornerRadius: Theme.radiusTrack)
-                        .strokeBorder(hovering ? Theme.edgeHover : Theme.edge, lineWidth: Theme.hairline))
-                RoundedRectangle(cornerRadius: Theme.radiusTrack - 1)
-                    .fill(Theme.thumb)
-                    .frame(width: thumb, height: thumb)
-                    .overlay(RoundedRectangle(cornerRadius: Theme.radiusGrip).fill(Theme.grip)
-                        .frame(width: Theme.gripWidth, height: Theme.gripHeight))
-                    .padding(.horizontal, Theme.switchInset)
+                Capsule()
+                    .fill(isOn ? (hovering ? Theme.Thread.fillAccentHover : Theme.Thread.fillAccent)
+                          : Theme.Thread.fillNeutral)
+                Circle()
+                    .fill(Theme.Thread.fillKnob)
+                    .shadow(color: Theme.Thread.knobShadow, radius: 1, y: 1)
+                    .frame(width: Theme.Thread.switchKnob, height: Theme.Thread.switchKnob)
+                    .padding(.horizontal, inset)
             }
-            .frame(width: Theme.switchWidth, height: Theme.track)
+            .frame(width: Theme.Thread.switchWidth, height: Theme.Thread.switchHeight)
             .animation(Theme.switchSlide, value: isOn)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
+        .accessibilityValue(isOn ? "On" : "Off")
     }
 }
 
-/// A choice of a few, side by side in a tray, as Twine's segment rows: the
-/// chosen one on `Theme.chosen` (grey, not the accent), the rest lighting
-/// under the pointer.
-struct SegmentRow: View {
-    /// Each option's stored value and the name it shows.
-    let options: [(value: String, name: String)]
-    let chosen: String
-    let choose: (String) -> Void
-
-    var body: some View {
-        HStack(spacing: 0) {
-            ForEach(options, id: \.value) { option in
-                Segment(name: option.name, isChosen: option.value == chosen) { choose(option.value) }
-            }
+extension View {
+    /// A field's ground (Thread / Field): the raised surface, 8 round, with a
+    /// faint line round it. `lit` lays the soft highlight over it, for hover;
+    /// `ring` replaces the line with a one-point ring of that colour.
+    func threadField(lit: Bool = false, ring: Color? = nil) -> some View {
+        background {
+            RoundedRectangle(cornerRadius: Theme.Thread.radiusControl)
+                .fill(Theme.Thread.surfaceElevated)
+                .overlay(RoundedRectangle(cornerRadius: Theme.Thread.radiusControl)
+                    .fill(lit ? Theme.Thread.fillHighlight : .clear))
+                .overlay(RoundedRectangle(cornerRadius: Theme.Thread.radiusControl)
+                    .strokeBorder(ring ?? Theme.Thread.borderField,
+                                  lineWidth: ring == nil ? Theme.Thread.hairline : Theme.hairline))
         }
-        .padding(Theme.trayPad)
-        .background(RoundedRectangle(cornerRadius: Theme.radiusControl).fill(Theme.panelRaised))
     }
 
-    private struct Segment: View {
-        let name: String
-        let isChosen: Bool
-        let action: () -> Void
-
-        @State private var hovering = false
-
-        var body: some View {
-            Button(action: action) {
-                Text(name)
-                    .font(ThemeFont.label)
-                    .foregroundStyle(isChosen || hovering ? Theme.textPrimary : Theme.textSecondary)
-                    .fixedSize()
-                    .padding(.horizontal, Theme.segmentPad)
-                    .frame(height: Theme.control - Theme.trayPad * 2)
-                    .background(RoundedRectangle(cornerRadius: Theme.radiusControl - Theme.trayPad)
-                        .fill(isChosen ? Theme.chosen : hovering ? Theme.panelHover : .clear))
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .onHover { hovering = $0 }
-        }
+    /// A card over the page, as Thread's menus and dialogs: the raised
+    /// surface with its grain, a hairline edge and the two soft shadows.
+    func threadCard(corner: CGFloat) -> some View {
+        background(RoundedRectangle(cornerRadius: corner)
+            .fill(Theme.Thread.surfaceElevated)
+            .grained()
+            .clipShape(RoundedRectangle(cornerRadius: corner)))
+            .overlay(RoundedRectangle(cornerRadius: corner)
+                .strokeBorder(Theme.Thread.borderHairline, lineWidth: Theme.Thread.hairline))
+            .clipShape(RoundedRectangle(cornerRadius: corner))
+            .shadow(color: Theme.Thread.shadow, radius: Theme.Thread.shadowNearRadius, y: Theme.Thread.shadowNearY)
+            .shadow(color: Theme.Thread.shadow, radius: Theme.Thread.shadowRadius, y: Theme.Thread.shadowY)
     }
 }

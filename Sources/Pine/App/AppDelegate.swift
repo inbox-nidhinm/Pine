@@ -172,6 +172,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if settingsWindow == nil {
             let window = makeChromelessWindow(SettingsView(), size: Theme.settingsWindow)
             window.title = "Pine Settings"
+            // The Thread Design System's page, behind the view as it opens.
+            window.backgroundColor = NSColor(Theme.Thread.surfaceGround)
             // Light or dark as the Appearance setting says, as the card is.
             window.appearance = AppSettings.appearance.window
             NotificationCenter.default.addObserver(

@@ -3,10 +3,12 @@ import AppKit
 import Carbon
 import ServiceManagement
 
-/// The Settings window: the title under the traffic lights, then one vertical
-/// list (the user's choice, 6 October 2026, in place of Twine's cards), each
-/// kind of setting a heading over its rows, in a tall window; Version History
-/// with the build at the foot.
+/// The Settings window, drawn as Twine's Settings page in the Thread Design
+/// System (`Theme.Thread`; the user's request, 14 December 2026): the title
+/// under the traffic lights over a hairline, then one column of sections, each
+/// its name over its rows (an icon on its tile, a name, the control at the
+/// right), dashes between rows and a hairline between sections; at the foot,
+/// over another hairline, Version History and the build.
 struct SettingsView: View {
     @AppStorage(AppSettings.uppercaseHexKey) private var uppercaseHex = true
     @AppStorage(AppSettings.includeHashKey) private var includeHash = true
@@ -15,51 +17,63 @@ struct SettingsView: View {
     @AppStorage(AppSettings.grainKey) private var grain = true
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var showsHistory = false
+    @State private var menu = SettingsMenu()
 
     var body: some View {
         ZStack {
             VStack(alignment: .leading, spacing: 0) {
                 Text("Settings")
                     .font(ThemeFont.display(Theme.settingsTitle))
-                    .foregroundStyle(Theme.textPrimary)
+                    .foregroundStyle(Theme.Thread.inkPrimary)
                     .padding(.horizontal, Theme.settingsMargin)
                     .padding(.bottom, Theme.panelPad)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .frame(height: Theme.settingsTitleBlock, alignment: .bottom)
 
+                rule
+
                 ScrollView {
-                    VStack(alignment: .leading, spacing: Theme.settingsSectionGap) {
+                    VStack(alignment: .leading, spacing: 0) {
                         shortcut
+                        rule
                         hexCodes
+                        rule
                         general
                     }
-                    .padding(Theme.settingsMargin)
                 }
                 .scrollIndicators(.never)
 
                 // Not a setting: nothing here changes what the app does, so it
                 // sits apart, at the foot.
-                HStack(spacing: Theme.panelPad) {
+                rule
+                HStack(spacing: Theme.Thread.space8) {
                     PanelButton(title: "Version History") { showsHistory = true }
-                        .frame(width: Theme.settingsButton)
+                        .frame(width: Theme.Thread.settingsButton)
                     Text("Build \(VersionHistory.version) · \(VersionHistory.release)")
                         .font(ThemeFont.caption)
-                        .foregroundStyle(Theme.textTertiary)
+                        .foregroundStyle(Theme.Thread.inkTertiary)
                 }
-                .padding(Theme.settingsMargin)
+                .padding(.horizontal, Theme.settingsMargin)
+                .frame(height: Theme.Thread.settingsFoot)
             }
             .frame(width: Theme.settingsWindow.width, height: Theme.settingsWindow.height)
 
             if showsHistory {
                 VersionHistoryCard { showsHistory = false }
             }
+
+            SettingsMenuLayer()
         }
-        .windowGround()
+        .coordinateSpace(.named(SettingsMenuLayer.space))
+        .environment(menu)
+        .background(Theme.Thread.surfaceGround.grained().ignoresSafeArea())
         // Up under the hidden title bar, so the window is exactly its size;
         // the title block leaves room for the traffic lights.
         .ignoresSafeArea()
+        .onDisappear { menu.dismiss() }
     }
 
-    // MARK: Cards
+    // MARK: Sections
 
     private var shortcut: some View {
         section("Global Shortcut") {
@@ -74,16 +88,18 @@ struct SettingsView: View {
             row(tile: AnyView(Text("A").font(ThemeFont.hex)), "Uppercase") {
                 PillToggle(isOn: uppercaseHex) { uppercaseHex.toggle() }
             }
+            dashes
             row(tile: AnyView(Text("#").font(ThemeFont.hex)), "Include #") {
                 PillToggle(isOn: includeHash) { includeHash.toggle() }
             }
+            dashes
             row(tile: AnyView(RoundedRectangle(cornerRadius: Theme.radiusSwatch)
                     .fill(Theme.accent)
                     .frame(width: Theme.swatch, height: Theme.swatch)),
                 "Copied as") {
                 Text(AppSettings.formatHex(Self.sample, uppercase: uppercaseHex, hash: includeHash))
                     .font(ThemeFont.hex)
-                    .foregroundStyle(Theme.textSecondary)
+                    .foregroundStyle(Theme.Thread.inkSecondary)
             }
         }
     }
@@ -91,22 +107,33 @@ struct SettingsView: View {
     private var general: some View {
         section("General") {
             row(tile: AnyView(AppearanceGlyph()), "Appearance") {
-                SegmentRow(options: AppSettings.Appearance.allCases.map { ($0.rawValue, $0.name) },
-                           chosen: appearance) { picked in
-                    appearance = picked
-                    NotificationCenter.default.post(name: AppSettings.appearanceChanged, object: nil)
+                MenuField(value: AppSettings.Appearance(rawValue: appearance)?.name ?? "") {
+                    AppSettings.Appearance.allCases.map { choice in
+                        SettingsMenuEntry(title: choice.name, checked: choice.rawValue == appearance) {
+                            appearance = choice.rawValue
+                            NotificationCenter.default.post(name: AppSettings.appearanceChanged, object: nil)
+                        }
+                    }
                 }
+                .frame(width: Theme.Thread.settingsControl)
             }
-            row(tile: AnyView(IconView(.settings, size: Theme.settingsTileIcon)), "Show Pine in") {
-                SegmentRow(options: AppSettings.Presence.allCases.map { ($0.rawValue, $0.name) },
-                           chosen: presence) { picked in
-                    presence = picked
-                    NotificationCenter.default.post(name: AppSettings.presenceChanged, object: nil)
+            dashes
+            row(tile: AnyView(IconView(.settings, size: Theme.Thread.settingsTileIcon)), "Show Pine in") {
+                MenuField(value: AppSettings.Presence(rawValue: presence)?.name ?? "") {
+                    AppSettings.Presence.allCases.map { choice in
+                        SettingsMenuEntry(title: choice.name, checked: choice.rawValue == presence) {
+                            presence = choice.rawValue
+                            NotificationCenter.default.post(name: AppSettings.presenceChanged, object: nil)
+                        }
+                    }
                 }
+                .frame(width: Theme.Thread.settingsControl)
             }
+            dashes
             row(tile: AnyView(GrainGlyph()), "Grain") {
                 PillToggle(isOn: grain) { grain.toggle() }
             }
+            dashes
             row(.power, "Launch at login") {
                 PillToggle(isOn: launchAtLogin) { setLaunchAtLogin(!launchAtLogin) }
             }
@@ -132,41 +159,70 @@ struct SettingsView: View {
 
     // MARK: Pieces
 
-    /// A kind of setting: its name over its rows, flat on the page.
+    /// A kind of setting: its name over its rows, flat on the page. The
+    /// hairlines round it are the page's.
     private func section<Content: View>(_ title: String, @ViewBuilder _ rows: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: Theme.Thread.space4) {
             Text(title)
                 .font(ThemeFont.labelStrong)
-                .foregroundStyle(Theme.textSecondary)
-                .padding(.bottom, Theme.settingsCardTitleGap)
+                .foregroundStyle(Theme.Thread.inkSecondary)
             VStack(alignment: .leading, spacing: 0) { rows() }
-                .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, Theme.settingsMargin)
+        .padding(.top, Theme.Thread.settingsSectionPad)
+        .padding(.bottom, Theme.Thread.settingsSectionPad - Self.rowInset)
     }
+
+    /// The hairline across the page between title, sections and foot.
+    private var rule: some View {
+        Rectangle().fill(Theme.Thread.borderHairline).frame(height: Theme.Thread.hairline)
+    }
+
+    /// The dashed line between two rows of a section.
+    private var dashes: some View {
+        Line()
+            .stroke(Theme.Thread.borderHairline,
+                    style: StrokeStyle(lineWidth: Theme.Thread.hairline, dash: Theme.Thread.settingsDash))
+            .frame(height: Theme.Thread.hairline)
+    }
+
+    /// The room a row leaves above and below its tile.
+    private static let rowInset = (Theme.Thread.settingsRow - Theme.Thread.settingsTile) / 2
 
     /// An icon on its tile, a name, and the control at the right.
     private func row<Control: View>(_ icon: Icon, _ label: String,
                                     @ViewBuilder _ control: () -> Control) -> some View {
-        row(tile: AnyView(IconView(icon, size: Theme.settingsTileIcon)), label, control)
+        row(tile: AnyView(IconView(icon, size: Theme.Thread.settingsTileIcon)), label, control)
     }
 
     private func row<Control: View>(tile: AnyView, _ label: String,
                                     @ViewBuilder _ control: () -> Control) -> some View {
         HStack(spacing: Theme.panelPad) {
             tile
-                .foregroundStyle(Theme.textSecondary)
-                .frame(width: Theme.settingsTile, height: Theme.settingsTile)
-                .background(RoundedRectangle(cornerRadius: Theme.radiusWell).fill(Theme.panelRaised))
+                .foregroundStyle(Theme.Thread.inkSecondary)
+                .frame(width: Theme.Thread.settingsTile, height: Theme.Thread.settingsTile)
+                .background(RoundedRectangle(cornerRadius: Theme.Thread.radiusWell).fill(Theme.Thread.fillHighlight))
             Text(label)
                 .font(ThemeFont.label)
-                .foregroundStyle(Theme.textPrimary)
+                .foregroundStyle(Theme.Thread.inkPrimary)
                 .lineLimit(1)
             Spacer(minLength: Theme.panelPad)
             control()
         }
-        .frame(height: Theme.settingsRow)
+        .frame(height: Theme.Thread.settingsRow)
     }
 
+}
+
+/// A straight line across its frame, for the dashes between rows.
+private struct Line: Shape {
+    func path(in rect: CGRect) -> Path {
+        Path { path in
+            path.move(to: CGPoint(x: rect.minX, y: rect.midY))
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
+        }
+    }
 }
 
 /// Half a circle filled: the usual mark for light and dark.
@@ -176,7 +232,7 @@ private struct AppearanceGlyph: View {
             Circle().strokeBorder(lineWidth: Theme.glyphLine)
             Circle().trim(from: 0.25, to: 0.75).fill()
         }
-        .frame(width: Theme.settingsTileIcon, height: Theme.settingsTileIcon)
+        .frame(width: Theme.Thread.settingsTileIcon, height: Theme.Thread.settingsTileIcon)
     }
 }
 
@@ -197,11 +253,12 @@ private struct GrainGlyph: View {
                              with: .foreground)
             }
         }
-        .frame(width: Theme.settingsTileIcon, height: Theme.settingsTileIcon)
+        .frame(width: Theme.Thread.settingsTileIcon, height: Theme.Thread.settingsTileIcon)
     }
 }
 
-/// The pick shortcut as a field: a click records a new one. It needs at least
+/// The pick shortcut as a field (Thread / Field): a click records a new one,
+/// the field ringed in olive while it listens. It needs at least
 /// one of ⌘, ⌥ or ⌃, so it never takes ordinary typing; Escape stops without
 /// changing it.
 private struct ShortcutField: View {
@@ -219,12 +276,9 @@ private struct ShortcutField: View {
         } label: {
             Text(isRecording ? "Press keys" : display)
                 .font(ThemeFont.label)
-                .foregroundStyle(isRecording ? Theme.textTertiary : Theme.textPrimary)
-                .frame(width: Theme.settingsControl, height: Theme.control)
-                .background(RoundedRectangle(cornerRadius: Theme.radiusControl)
-                    .fill(hovering && !isRecording ? Theme.panelHover : Theme.panelRaised))
-                .overlay(RoundedRectangle(cornerRadius: Theme.radiusControl)
-                    .strokeBorder(isRecording ? Theme.accent : .clear, lineWidth: Theme.hairline))
+                .foregroundStyle(isRecording ? Theme.Thread.inkTertiary : Theme.Thread.inkPrimary)
+                .frame(width: Theme.Thread.settingsControl, height: Theme.Thread.control)
+                .threadField(lit: hovering && !isRecording, ring: isRecording ? Theme.Thread.fillAccent : nil)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

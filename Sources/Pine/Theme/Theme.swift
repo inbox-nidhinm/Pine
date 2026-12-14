@@ -73,15 +73,6 @@ public enum Theme {
             return mix(accent) ?? accent
         })
     }
-    /// The chosen segment of a row of choices: #5C5C5C dark, white light (on
-    /// its tray), never the accent, so settings stay one quiet surface.
-    public static let chosen = adaptive(dark: 0x5C5C5C, light: 0xFFFFFF)
-    /// A switch that is on, and under the pointer a step further: grey, never
-    /// the accent. #5C5C5C dark, #525252 light, so the white pill shows.
-    public static let switchOn = adaptive(dark: 0x5C5C5C, light: 0x525252)
-    public static let switchOnHover = adaptive(dark: 0x686868, light: 0x3E3E3E)
-    /// A switch that is off. #1E1E1E dark, #C4C4C4 light.
-    public static let switchOff = adaptive(dark: 0x1E1E1E, light: 0xC4C4C4)
 
     // MARK: Text (text/*)
 
@@ -98,10 +89,6 @@ public enum Theme {
 
     // MARK: Controls (control/*)
 
-    /// The white pill in sliders and toggles.
-    public static let thumb = Color.white
-    /// The small bar on a pill that says it can be dragged.
-    public static let grip = Color(white: 0.72)
     /// A dividing line, and the header row of a card under which one runs.
     public static let hairline: CGFloat = 1
     public static let cardHeader: CGFloat = 34
@@ -125,14 +112,11 @@ public enum Theme {
     /// 20 pt icon draws a 1.6 pt line. The artwork is drawn at 1.5; the app
     /// draws it heavier, as Twine does.
     public static let iconStroke: CGFloat = 1.92
-    /// Switch tracks.
-    public static let track: CGFloat = 26
 
     // MARK: Radii (radius/*)
 
     public static let radiusPanel: CGFloat = 10
     public static let radiusControl: CGFloat = 5
-    public static let radiusTrack: CGFloat = 7
     public static let radiusRow: CGFloat = 4
     public static let radiusMenu: CGFloat = 8
     public static let radiusWell: CGFloat = 8
@@ -270,37 +254,17 @@ public enum Theme {
     // MARK: Settings
 
     /// The Settings window: the page's margin, its title's size and the block
-    /// it sits at the foot of (under the traffic lights).
+    /// it sits at the foot of (under the traffic lights). Everything else in
+    /// it is the Thread Design System's (`Theme.Thread`, ThreadTheme.swift).
     public static let settingsMargin: CGFloat = 24
     public static let settingsTitle: CGFloat = 21
     public static let settingsTitleBlock: CGFloat = 104
     /// The window, much taller than wide (the user's choice: one vertical
-    /// list), and the room between its sections.
-    public static let settingsWindow = CGSize(width: 460, height: 744)
-    public static let settingsSectionGap: CGFloat = 28
-    /// A section's name and its first row.
-    public static let settingsCardTitleGap: CGFloat = 8
-    /// As Twine's Settings page: a row's height, the icon tile at its left
-    /// and the icon on it, the width of the control at its right, and the
-    /// Version History button.
-    public static let settingsRow: CGFloat = 48
-    public static let settingsTile: CGFloat = 32
-    public static let settingsTileIcon: CGFloat = 16
-    public static let settingsControl: CGFloat = 120
-    /// The room either side of a segment row option's word, the tray's inset
-    /// round its options, and
-    /// the line of a drawn glyph (the Appearance tile's circle).
-    public static let segmentPad: CGFloat = 8
-    public static let trayPad: CGFloat = 2
+    /// list), sized so every section shows without scrolling.
+    public static let settingsWindow = CGSize(width: 460, height: 764)
+    /// The line of a drawn glyph (the Appearance tile's circle).
     public static let glyphLine: CGFloat = 1.5
-    public static let settingsButton: CGFloat = 140
-    /// A switch's track width and the gap round its thumb, and the bar on
-    /// the thumb that says it drags.
-    public static let switchWidth: CGFloat = 46
-    public static let switchInset: CGFloat = 2
-    public static let gripWidth: CGFloat = 2
-    public static let gripHeight: CGFloat = 10
-    public static let radiusGrip: CGFloat = 1
+    /// A switch's knob sliding across.
     public static let switchSlide = Animation.easeOut(duration: 0.16)
 
     // MARK: Version History
@@ -309,8 +273,6 @@ public enum Theme {
     public static let historyWidth: CGFloat = 560
     public static let historyPad: CGFloat = 18
     public static let historyHeader: CGFloat = 38
-    /// Behind the card, over the page.
-    public static let scrim = Color.black.opacity(0.55)
     /// The steps of running text in the card, from the smallest: between
     /// lines, between two points, between sections, a build's title and what
     /// it says, one build and the next. As Twine's.

@@ -8,3 +8,4 @@ Answers from the user, 6 October 2026. These win over anything else.
 - There is no Pine design: Claude lays it out the Flip way, shows the user, and the user corrects it.
 - The menu bar dropdown becomes a custom floating panel (recent colours as swatches, Pick, Compare, Settings), drawn as Twine's menus are, in place of the system menu.
 - Pine has its own git repository, pushed to `inbox-nidhinm/Pine`.
+- Settings uses the Thread Design System, Twine's (Figma file `RRnath7INm7WH7CGLOfLdH`, page 544:5265), in light and dark with its olive accent, laid out as Twine's Settings page; the rest of Pine keeps its look (14 December 2026). Thread's hairlines between sections and dashes between rows come with it, in place of the no-lines choice of 8 December 2026.
